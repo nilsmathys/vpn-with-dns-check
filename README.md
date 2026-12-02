@@ -2,7 +2,7 @@
 
 A self-contained Docker Compose stack that provides:
 
-- **OpenVPN server** reachable at `tunnel.datapulse.ch` (UDP), with fully automated PKI setup and client profile generation (optionally password-protected).
+- **OpenVPN server** reachable at `your-domain.com` (UDP), with fully automated PKI setup and client profile generation (optionally password-protected).
 - **IP watcher** that checks the host's public IPv4 address regularly, updates the DNS records at the hoster (Hosttech) when it changes, and sends Telegram notifications.
 
 Everything runs automatically with a single `docker compose up -d`.
@@ -34,7 +34,7 @@ vpn/
 ### `.env`
 
 ```env
-DOMAIN=your-domain
+DOMAIN=your-domain.com
 VPN_PORT=1194
 
 # Format: name:password,name2:password2
