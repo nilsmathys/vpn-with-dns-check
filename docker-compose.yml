@@ -1,0 +1,67 @@
+# Change password
+# docker compose exec openvpn ovpn_revokeclient laptop remove
+# Change the password in .env, then:
+# docker compose up -d --force-recreate openvpn-init
+#
+# Special characters: Stick to letters, numbers, and simple characters like -, _, and !.
+#
+# New client
+# Extend the .env file
+# Restart Composer
+# If that doesn't work, the following command will force a recreate: docker compose up -d --force-recreate openvpn-init 
+#
+# The new files are located in ./clients/buero.ovpn and ./clients/gast.ovpn
+
+
+name: vpn
+
+services:
+
+  # Runs before the server: Create PKI, configuration, and client profiles
+  openvpn-init:
+    image: kylemanna/openvpn
+    restart: "no"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN missing in .env}
+      CLIENTS: ${CLIENTS:-}
+    entrypoint: ["bash", "/init.sh"]
+    volumes:
+      - ovpn-data:/etc/openvpn
+      - ./init.sh:/init.sh:ro
+      - ./clients:/clients
+
+  openvpn:
+    image: kylemanna/openvpn
+    container_name: openvpn
+    restart: unless-stopped
+    depends_on:
+      openvpn-init:
+        condition: service_completed_successfully
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "${VPN_PORT:-1194}:1194/udp"
+    sysctls:
+      - net.ipv4.ip_forward=1
+    volumes:
+      - ovpn-data:/etc/openvpn
+
+  ipcheck:
+    image: php:8.3-cli-alpine
+    container_name: ipcheck
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      TZ: ${TZ:-Europe/Zurich}
+      TG_CHAT_ID: ${TG_CHAT_ID:?TG_CHAT_ID missing in .env}
+      TG_BOT_TOKEN: ${TG_BOT_TOKEN:?TG_BOT_TOKEN missing in .env}
+      CHECK_URL: ${CHECK_URL:-https://www.ipv4.dosh.ch}
+    command: sh -c 'while true; do php /app/ipcheck.php; sleep ${CHECK_INTERVAL:-300}; done'
+    volumes:
+      - ./ipcheck.php:/app/ipcheck.php:ro
+      - ./dns-api-config.json:/app/dns-api-config.json:ro
+      - ipcheck-data:/app/data
+
+volumes:
+  ovpn-data:
+  ipcheck-data:

@@ -1,0 +1,9 @@
+{
+  "token": "dns-token",
+  "zones": [
+    {
+      "zone_id": 123,
+      "record_ids": [123, 456]
+    }
+  ]
+}
