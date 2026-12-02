@@ -27,8 +27,6 @@ vpn/
 - A Telegram bot token and chat ID
 - A Hosttech DNS API token plus zone and record IDs
 
-> **Note on Traefik:** OpenVPN is not an HTTP service, so Traefik cannot route it. The container publishes `1194/udp` directly on the host. It is attached to `net-proxy` only for consistency (e.g. a future web UI).
-
 ## Configuration
 
 ### `.env`
